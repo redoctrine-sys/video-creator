@@ -35,9 +35,11 @@ Aturan penguraian niat visual (dari dokumen K9 §7): `;` memisahkan shot; frasa 
 
 ## 3. VO (A3)
 
+**Pemilik prosedur VO: skill `produksi-vo`** (perbaikan C5/A7, 2026-12-03). Kunci pace, leksikon pelafalan per seri, `vo-manifest.json` sebagai satu-satunya penggaris waktu, dan gerbang G-VO hidup di sana. A3 menjalankan skill itu; butir di bawah tetap berlaku sebagai catatan alat dan kasus [D] Lane A.
+
 - Satu berkas per unit: `vo/<unit>.wav`, dibuat `tts_batch.py` (clipper). Perintah TTS dapat diatur (CLI → env `CLIPPER_TTS_CMD(_JSON)` → `project.json` `vo.tts_cmd` → bawaan Helio bila binernya ada).
 - **Suara kanonik narasi: Helio** (`avocado_v2:MAI_03`, bahasa id) — keputusan user di clipper (lock #45). **Suara lain = override tercatat:** alasan + tanggal di `production.json`, pace **diukur ulang** untuk suara itu (angka Helio tidak diimpor), status [T] sampai G-HUMAN.
-- **Pace:** diukur dari `vo_ukur.json`; sah sebagai angka kerja bila ≥ 20 unit [D: Juliane v2 2,543 kata/dtk dari 56 unit; Juliane-Fern 2,03 dari 66 unit]. Angka pace adalah sifat naskah+suara — durasi final mengikuti pace terukur, dan selisihnya terhadap taksiran naskah **dicatat sebagai deviasi**, bukan diperbaiki dengan mengubah teks.
+- **Pace:** diukur dari `vo_ukur.json`; sah sebagai angka kerja bila ≥ 20 unit [D: Juliane v2 2,543 kata/dtk dari 56 unit; Juliane-Fern 2,03 dari 66 unit]. Angka pace adalah sifat naskah+suara — durasi final mengikuti pace terukur, dan selisihnya terhadap taksiran naskah **dicatat sebagai deviasi**, bukan diperbaiki dengan mengubah teks. **Sejak C5:** pace tidak lagi dibiarkan jatuh di mana saja. Target pace dikunci di `produksi-vo` §3 (kalibrasi `speed` pada 20 unit pertama sampai ±5% target), dan yang dicatat sebagai deviasi hanya sisa yang tak tercapai tanpa artefak. Teks tetap tidak diubah (perbaikan C5/A7, 2026-12-03).
 - **Pelafalan:** daftar pelafalan dari naskah (nama, tempat, tanggal, angka) diterapkan ke **teks yang dikirim ke TTS** (`vo/tts_texts.txt`: ejaan fonetik, angka/tanggal dieja penuh). Naskah kanon tidak berubah; kartu/SRT memakai ejaan kanon.
 - **Jebakan teknis [D]:** WAV keluaran Helio membawa header ID3v2 yang ditolak ffprobe ("invalid start code ID3 in RIFF header") — wrapper produksi men-strip header itu (ukuran synchsafe) sebelum berkas dipakai. Periksa keluaran TTS dengan ffprobe **sebelum** konversi terukur; kegagalan strip = kegagalan senyap di hilir.
 - **Suara dialog:** mengikuti lembar casting proyek. Satu tokoh = satu suara/tool yang konsisten. **Fallback tercatat [D]:** pada Juliane-Fern, tool casting yang direncanakan (Fish Audio, Cartesia) tidak punya akses API/konektor di lingkungan produksi → dialog dialihkan ke keluarga suara narator yang berbeda (Maria: varian berbeda; Ayah: varian + speed/pitch disesuaikan). Yang membuat ini sah: (a) dicoba dulu jalurnya dan kegagalannya dibuktikan, (b) dicatat sebagai deviasi bernomor di log + `production.json`, (c) diajukan ke user sebagai butir nilai di G-HUMAN. Fallback tanpa tiga hal itu = pelanggaran.
@@ -51,11 +53,12 @@ Per shot di `shot_plan.json`, produser mengisi:
 |---|---|
 | `aset` | id entri di `aset_ledger.json` — berkasnya datang dari paket footage-finder (atau grafis buatan sendiri §5) |
 | `narasi_menambah` | **Wajib ≥ 3 kata** dan bukan pengulangan niat visual: informasi yang ditambah narasi atas gambar (angka, sebab, atribusi, konteks, keraguan). Cek mekanis `k9_tools coverage`; penilaian sungguhan di G-HUMAN |
-| `gerak` | `ken_burns` (pola bergantian: zoom masuk · pan kiri→kanan · zoom keluar · pan kanan→kiri) atau `diam` beralasan |
+| `gerak` | **Diwarisi dari shot_plan (story-and-shots), bukan diputuskan di A2:** `diam` (wajib `alasan_diam`) · `kamera` · `isi` · `bangun` · `parallax`. `peran_ritme` ∈ `biasa`/`hold`/`montase` juga diwarisi. Ken Burns (pola bergantian: zoom masuk · pan kiri→kanan · zoom keluar · pan kanan→kiri) adalah **implementasi `kamera`**, bukan bawaan semua shot. `isi` = footage bergerak dari footage-finder. `bangun` = klip yang dirender menurut standar PETA-GERAK/SKEMA-GERAK story-and-shots. `parallax` [T]: pisahkan lapisan dengan Depth Anything V2 Small (Apache-2.0, sudah dipakai video-analyzer V3); latar depan dan latar belakang digeser berbeda selama 3–4 dtk; status [T], belum teruji di produksi. (perbaikan C2/A1-A3, 2026-12-03) |
 | `label_layar` | wajib bila aset AI realistis (mis. `REKONSTRUKSI AI` / `ILUSTRASI AI`, terbaca ≥ 2 dtk) |
+| (ILUSTRASI) | Aset ILUSTRASI/AI mengikuti "Standar eksekusi ILUSTRASI" di story-and-shots `references/mode-dokumenter.md`; render `parallax`/I2V-nya juga tunduk pada standar itu, tanpa mengubah aturan `label_layar` di atas (perbaikan C6/A1, 2026-12-03) |
 | `src_in` | untuk shot klip video: titik masuk di berkas sumber |
 
-Batas bentuk (dokumen K9 §5, heuristik kami): **durasi shot maks 8 dtk**; **visual tanpa narasi beruntun maks 8 dtk**; deret satu jenis shot > 5 beruntun = WARN; satu aset > 2× pemakaian = WARN — WARN diterima hanya dengan alasan tertulis di `production.json` (kasus sah [D]: model/grafis yang memang dikunjungi ulang sebagai jangkar visual, seperti diagram jatuh dan foto pesawat pada Juliane-Fern, masing-masing 3×).
+Batas bentuk (dokumen K9 §5, heuristik kami): **durasi shot ≤8 dtk kecuali shot berperan `hold` di shot_plan** (≤120 dtk, wajib `gerak` ≠ `diam` atau narasi menambah tiap ≤8 dtk; video ≥5 menit tanpa satu pun `hold` = WARN `tanpa-hold`); shot <1 dtk diizinkan hanya dalam run `montase` (≥5 shot) yang direncanakan di shot_plan (target bimodal: story-and-shots mode-dokumenter §3a, [T]) (perbaikan C2/A1-A3, 2026-12-03); **visual tanpa narasi beruntun maks 8 dtk**; deret satu jenis shot > 5 beruntun = WARN; satu aset (sha sama atau dhash Hamming <6) > 2× pemakaian = **FAIL `aset-ulang`** kecuali pengecualian tertulis di `production.json`: shot ke-3+ memakai crop/detail jelas berbeda (`crop_detail`) DAN klaim narasi berbeda; perangkat berulang yang terdaftar di shot_plan dikecualikan (perbaikan C3/A5, 2026-12-03). Deret satu jenis shot > 5 tetap WARN yang diterima hanya dengan alasan tertulis di `production.json`. (Dulu: aset > 2× = WARN beralasan, dengan kasus "jangkar visual" diagram jatuh dan foto pesawat Juliane-Fern 3×; kasus itu kini hanya sah lewat pengecualian tertulis tadi — 3× dengan gambar utuh yang sama adalah temuan reviewer A5.)
 
 Hook & premis (waktu saja, isi milik script-forge): produser menetapkan `hook_akhir_id` + `premis_akhir_id`; cek `coverage`: **hook selesai ≤ 15 dtk, premis ≤ 30 dtk** pada rencana **terukur**. Gagal = naskah kembali ke script-forge, bukan timing digeser. Penetapan ID penutup yang tidak jujur (menunjuk unit awal padahal taruhan baru tuntas belakangan) harus disertai catatan transparan di shot_plan — kasus Juliane-Fern dicatat persis begitu.
 
@@ -88,9 +91,10 @@ Ledger gabungan diperiksa alat proyek (`k9_tools ledger` untuk konsumen K9): 0 F
 ## 6. Audio: bed, SFX, loudness (A6)
 
 - **Paket suara** datang dari `pencipta-bgm-sfx`: dokumen keputusan + berkas + blok `musik`/`sfx`. Skill ini menempatkan: bed diputar di bawah **seluruh** video (mencegah hening digital pada jeda naskah), ducking sidechain terhadap VO, SFX pada waktu cue tercatat (item SFX dapat ditambahkan manual ke `project.json`: `role: sfx`, `at`, `gain_db` — pola [D] Juliane: petir di awal unit badai, −6 dB).
-- **Bed bawaan jalur dokumenter:** room tone tier 1 sintetis (resep doktrin musik clipper: brown noise → lowpass → volume rendah) bila paket suara tidak menyediakan trek — statusnya dicatat; trek musik penuh dari pustaka mengikuti gerbang pencipta-bgm-sfx (termasuk uji dengar user), bukan dipilih di sini.
+- **Bed jalur dokumenter (perbaikan C4/A6, 2026-12-03):** bed = trek musik dari paket `pencipta-bgm-sfx` (gerbang lisensi + uji dengar user), bukan dipilih di sini. **Room tone sintetis tier 1 (resep doktrin musik clipper: brown noise → lowpass → volume rendah) tidak lagi default dan tidak lagi lolos sebagai bed**: ia hanya sah sebagai **lantai teknis di bawah musik** (mengisi celah teknis, bukan menjadi suasananya). G-SOUND = `LOLOS` hanya bila paket pencipta-bgm-sfx berstatus SELESAI atau ada keputusan user tertulis "tanpa musik" (dicatat di `production.json`). Selain itu status G-SOUND = **`PLACEHOLDER`**: butir pertama di review sheet (`qc-dan-paket-review.md` §4) dan menahan status final di G-HUMAN — video boleh dirakit sebagai draf, tidak boleh dinyatakan final.
+- **Hening terancang (perbaikan C4/A6, 2026-12-03):** `project.json` boleh memuat `hening: [{at, dur}]` — bed diturunkan ke ≈ −60 dB (bukan digital zero) pada rentang itu; `at`/`dur` dihitung dari VO terukur dan jangkar ID baris dari paket suara (bukan detik dari naskah). QC menerima rentang ini sebagai pengecualian deklaratif. Target [T]: ≥ 1 hening 1–2 dtk pada engsel babak per video ≥ 5 menit (angka dikalibrasi dari ukuran audio-analyzer atas referensi).
 - **Loudness:** angka proyek dari G-SCRIPT-IN ditulis ke `project.json` (`loudness`) dan diteruskan ke render (`k9_tools project --lufs … --tp …`) + QC (`qc_all --target-lufs … --tp-max …`). Dua produksi Juliane memakai **−16 LUFS / TP −1,5** (keputusan proyek, alasan di dokumen K9 §9). Catatan terukur [D]: TP akhir dapat bergeser sesudah encode AAC (−1,37 dan −1,10 pada dua produksi terhadap target −1,5) — laporkan angka **terukur**, nilai terhadap kriteria QC proyek, jangan menulis target sebagai hasil.
-- Tanpa hening digital: `qc_all` menggagalkan ≥ 0,3 dtk digital silence; jeda naskah `[HENING]` ditutup bed, bukan kekosongan.
+- Tanpa hening digital: `qc_all` menggagalkan ≥ 0,3 dtk digital silence; jeda naskah `[HENING]` ditutup bed, bukan kekosongan — **kecuali** rentang `hening` yang dideklarasikan di `project.json` (turun ke ≈ −60 dB, tetap bukan digital zero; deklarasi = pengecualian tertulis) (perbaikan C4/A6, 2026-12-03).
 
 ## 7. Subtitle & teks layar (A5)
 
@@ -98,6 +102,31 @@ Ledger gabungan diperiksa alat proyek (`k9_tools ledger` untuk konsumen K9): 0 F
 - Aturan kartu (hukum skill §2.2): ≤ 42 karakter/baris; teks = naskah kanon; dialog: penanda penutur (`MARIA: `, `AYAH: `) ditempel ke kartu pertama grup dialog dan **terhitung** dalam batas; belahan otomatis alat diperiksa batas frasanya (kasus [D]: kartu 8 kata lolos alat tetapi ditandai untuk dibaca user di G-HUMAN — alat meloloskan bukan berarti frasa benar).
 - **Burned-in = lintasan terpisah sesudah master** bila produksi memintanya (kasus Juliane-Fern [D]): master dirender tanpa subtitle, lalu lintasan ASS (SRT → ASS, font terbaca di 1080p, bawah-tengah) dibakar dengan audio copy. Master tanpa subtitle **disimpan** — ia adalah berkas yang QC-nya dilaporkan; final terbakar diverifikasi ulang (durasi + sha256 berubah dan dicatat).
 - Bahasa ganda: satu SRT per bahasa dari naskah kanon masing-masing (naskah EN dibuat di script-forge — terjemahan mesin atas SRT tanpa baca ulang dilarang).
+
+## 7a. Panggung & register penyatu [T] (perbaikan C7, 2026-12-03)
+
+**Mengapa.** Kritik Gemini atas Juliane-Fern: identitas visual terbelah —
+slide gelap berdampingan dengan stok tropis terang tanpa grade penyatu —
+dan Fern menaruh materi arsip pada satu "panggung" grid gelap yang
+konsisten. Retone Peraliya (embrio) adalah cikal bakal langkah ini.
+Seluruh bagian ini **[T]** (belum ada bukti produksi); dikerjakan sesudah
+aset tersedia dan sebelum A6 (§8).
+
+1. **Retone/grading penyatu sebelum rakit.** Satu LUT/grade per film
+   (mis. ffmpeg `colorbalance`/`curves`/`eq`, plus grain film opsional)
+   diterapkan ke **semua** sumber fotografis — arsip, stok, ilustrasi —
+   agar berbagi satu register. Ukur sebelum/sesudah per aset dengan
+   `signalstats` (YAVG dan saturasi rata-rata) dan laporkan sebaran
+   (min–maks, simpangan) di review sheet. Grain dihitung sebagai biaya
+   bitrate dan satu bagian dari hitungan encode lossy (`qc-dan-paket-review.md`
+   §1: intermediate near-lossless, komposit dalam satu lintasan final).
+2. **Template panggung arsip.** Dokumen/foto arsip ditempatkan di satu
+   latar konsisten (mis. grid gelap atau tekstur kertas) dengan margin
+   tetap di dalam area gambar 7/8, bayangan/bingkai seragam — bukan
+   full-bleed dengan tampilan campur aduk. Template didefinisikan **sekali
+   per film** (satu sumber, seperti perangkat berulang) dan dirender dari
+   definisi itu.
+3. **QC.** Cek `register-visual` (WARN) di `qc-dan-paket-review.md` §1.
 
 ## 8. Render (A6)
 
