@@ -10,7 +10,7 @@ Jalur ringkas `video-creator` untuk video yang bahannya **klip yang sudah jadi**
 |---|---|
 | Naskah TERKUNCI (G-SCRIPT-IN) | **Daftar urutan beku**: daftar klip berurutan + satu baris maksud per klip + teks VO final per segmen (teks VO tetap satu sumber kanon untuk subtitle) |
 | Paket footage-finder (G-FOOTAGE) | **Pemeriksaan lisensi per klip**: setiap klip masuk ledger proyek (sumber, lisensi, sha256) sebelum dirakit; klip generate AI dicatat alat + tanggalnya dan dinilai realistis/tidak oleh manusia (aturan pengungkapan proyek berlaku); klip tanpa asal jelas tidak dipakai |
-| Paket pencipta-bgm-sfx (G-SOUND) | Sama: bed/SFX dari `pencipta-bgm-sfx`, atau bed tier-1 tercatat; VO per segmen diukur pace-nya seperti Lane A |
+| Paket pencipta-bgm-sfx (G-SOUND) | Sama persis dengan Lane A (SKILL §3 G-SOUND): bed/SFX dari paket `pencipta-bgm-sfx` berstatus SELESAI, atau keputusan user tertulis "tanpa musik"; **selain itu status = `PLACEHOLDER` dan menahan status final** — TIDAK ada celah bed pengganti di Lane B: final yang bed-nya hanya room tone sintetis berstatus PLACEHOLDER, bukan lolos (perbaikan tahap 3 Sonnet P5, 2026-12-03 — frasa lama "atau bed tier-1 tercatat" dicabut karena bertentangan dengan SKILL §3); VO per segmen diukur pace-nya seperti Lane A |
 
 Folder produksi mengikuti pola yang sama (`production.json`, `production-log.md`, ledger, review sheet) — kerapian tidak turun hanya karena jalurnya ringkas.
 
